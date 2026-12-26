@@ -64,7 +64,7 @@ arguments=(
     '--new-display=[Create a new display]'
     '--no-audio[Disable audio forwarding]'
     '--no-audio-playback[Disable audio playback]'
-    '--no-cleanup[Disable device cleanup actions on exit]'
+    '--no-cleanup=[Disable all cleanup on exit, or only the listed operations: screen-power,stay-awake,show-touches,screen-off-timeout,display-ime-policy,server-binary]'
     '--no-clipboard-autosync[Disable automatic clipboard synchronization]'
     '--no-downsize-on-error[Disable lowering definition on MediaCodec error]'
     '--no-key-repeat[Do not forward repeated key events when a key is held down]'

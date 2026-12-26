@@ -59,6 +59,7 @@ _scrcpy() {
         --no-audio
         --no-audio-playback
         --no-cleanup
+        --no-cleanup=
         --no-clipboard-autosync
         --no-downsize-on-error
         --no-key-repeat
@@ -164,6 +165,11 @@ _scrcpy() {
             ;;
         --display-ime-policy)
             COMPREPLY=($(compgen -W 'local fallback hide' -- "$cur"))
+            return
+            ;;
+        --no-cleanup)
+            # Only auto-complete a single cleanup operation name
+            COMPREPLY=($(compgen -W 'screen-power stay-awake show-touches screen-off-timeout display-ime-policy server-binary' -- "$cur"))
             return
             ;;
         --record-orientation)

@@ -639,10 +639,32 @@ static const struct sc_option options[] = {
     {
         .longopt_id = OPT_NO_CLEANUP,
         .longopt = "no-cleanup",
+        .argdesc = "screen-power,stay-awake,show-touches,"
+                   "screen-off-timeout,display-ime-policy,server-binary",
+        .optional_arg = true,
         .text = "By default, scrcpy removes the server binary from the device "
                 "and restores the device state (show touches, stay awake and "
                 "power mode) on exit.\n"
-                "This option disables this cleanup."
+                "Used without a value, this option disables all cleanup.\n"
+                "Used with a comma-separated list of cleanup operation names, "
+                "only the selected operations are skipped, while all others "
+                "still run:\n"
+                "    screen-power: do not power on the screen (nor apply "
+                "--power-off-on-close) on exit\n"
+                "    stay-awake: do not restore the original \"stay on while "
+                "plugged in\" setting\n"
+                "    show-touches: do not restore the original \"show touches\" "
+                "setting\n"
+                "    screen-off-timeout: do not restore the original screen off "
+                "timeout\n"
+                "    display-ime-policy: do not restore the original display IME "
+                "policy\n"
+                "    server-binary: do not remove the server binary from the "
+                "device\n"
+                "Examples:\n"
+                "    --no-cleanup                    # disable all cleanup\n"
+                "    --no-cleanup=stay-awake         # skip stay-awake only\n"
+                "    --no-cleanup=screen-power,stay-awake"
     },
     {
         .longopt_id = OPT_NO_CLIPBOARD_AUTOSYNC,
@@ -1976,6 +1998,80 @@ sc_parse_shortcut_mods(const char *s, uint8_t *mods) {
 }
 #endif
 
+static uint8_t
+parse_cleanup_skip_item(const char *item, size_t len) {
+#define STREQ(literal, s, len) \
+    ((sizeof(literal)-1 == len) && !memcmp(literal, s, len))
+
+    if (STREQ("screen-power", item, len)) {
+        return SC_CLEANUP_SKIP_SCREEN_POWER;
+    }
+    if (STREQ("stay-awake", item, len)) {
+        return SC_CLEANUP_SKIP_STAY_AWAKE;
+    }
+    if (STREQ("show-touches", item, len)) {
+        return SC_CLEANUP_SKIP_SHOW_TOUCHES;
+    }
+    if (STREQ("screen-off-timeout", item, len)) {
+        return SC_CLEANUP_SKIP_SCREEN_OFF_TIMEOUT;
+    }
+    if (STREQ("display-ime-policy", item, len)) {
+        return SC_CLEANUP_SKIP_DISPLAY_IME_POLICY;
+    }
+    if (STREQ("server-binary", item, len)) {
+        return SC_CLEANUP_SKIP_SERVER_BINARY;
+    }
+#undef STREQ
+
+    return 0;
+}
+
+static bool
+parse_cleanup_skip_mask(const char *s, uint8_t *cleanup_skip_mask) {
+    // A comma-separated list of cleanup operation names to skip, for example
+    // "screen-power,stay-awake". Unknown or empty items are rejected.
+    uint8_t mask = 0;
+
+    for (;;) {
+        const char *comma = strchr(s, ',');
+        size_t limit = comma ? (size_t) (comma - s) : strlen(s);
+
+        uint8_t bit = parse_cleanup_skip_item(s, limit);
+        if (!bit) {
+            if (!limit) {
+                LOGE("Empty cleanup name in --no-cleanup list");
+            } else {
+                LOGE("Unknown cleanup operation: %.*s "
+                     "(must be one of: screen-power, stay-awake, show-touches, "
+                     "screen-off-timeout, display-ime-policy, server-binary)",
+                     (int) limit, s);
+            }
+            return false;
+        }
+
+        // Duplicate names are accepted and have no additional effect
+        mask |= bit;
+
+        if (!comma) {
+            break;
+        }
+
+        s = comma + 1;
+    }
+
+    *cleanup_skip_mask = mask;
+
+    return true;
+}
+
+#ifdef SC_TEST
+// expose the function to unit-tests
+bool
+sc_parse_cleanup_skip_mask(const char *s, uint8_t *cleanup_skip_mask) {
+    return parse_cleanup_skip_mask(s, cleanup_skip_mask);
+}
+#endif
+
 static enum sc_record_format
 get_record_format(const char *name) {
     if (!strcmp(name, "mp4")) {
@@ -2822,7 +2918,16 @@ parse_args_with_getopt(struct scrcpy_cli_args *args, int argc, char *argv[],
                 opts->audio = false;
                 break;
             case OPT_NO_CLEANUP:
-                opts->cleanup = false;
+                if (optarg) {
+                    // Selective cleanup: disable only the listed operations
+                    if (!parse_cleanup_skip_mask(optarg,
+                            &opts->cleanup_skip_mask)) {
+                        return false;
+                    }
+                } else {
+                    // Bare --no-cleanup: disable the whole cleanup
+                    opts->cleanup = false;
+                }
                 break;
             case OPT_NO_POWER_ON:
                 opts->power_on = false;
