@@ -7,7 +7,7 @@
 
 _scrcpy_cleanup_operations() {
     local -a cleanup_names=(screen-power stay-awake show-touches \
-        screen-off-timeout display-ime-policy server-binary)
+        screen-off-timeout display-ime-policy server-binary S w t)
     if [[ $PREFIX == *,* ]]; then
         # Complete the name after the last comma; the names before it stay in
         # place, and already-selected names are not offered again

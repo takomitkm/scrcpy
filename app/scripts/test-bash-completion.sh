@@ -141,10 +141,21 @@ for name in screen-power stay-awake show-touches screen-off-timeout display-ime-
     assert_contains "scrcpy --no-cleanup=" "$name"
 done
 
+# 1b. Empty --no-cleanup= also offers the short aliases.
+for name in S w t; do
+    assert_contains "scrcpy --no-cleanup=" "$name"
+done
+
 # 2. Prefix filtering: only names matching the typed prefix.
 assert_exact "scrcpy --no-cleanup=scr" "screen-power screen-off-timeout"
 assert_contains "scrcpy --no-cleanup=s" "stay-awake"
 assert_contains "scrcpy --no-cleanup=screen-power," "screen-power,stay-awake"
+assert_exact "scrcpy --no-cleanup=S" "S"
+assert_exact "scrcpy --no-cleanup=w" "w"
+assert_exact "scrcpy --no-cleanup=t" "t"
+assert_absent "scrcpy --no-cleanup=s" "S"
+assert_absent "scrcpy --no-cleanup=w" "W"
+assert_contains "scrcpy --no-cleanup=screen-power," "screen-power,S"
 
 # 3. After a comma, complete the next name (prefix carries through).
 assert_contains "scrcpy --no-cleanup=screen-power," "screen-power,display-ime-policy"
@@ -155,6 +166,8 @@ assert_contains "scrcpy --no-cleanup=stay-awake," "stay-awake,screen-power"
 assert_absent "scrcpy --no-cleanup=screen-power," "screen-power,screen-power"
 assert_absent "scrcpy --no-cleanup=screen-power,stay-awake," "screen-power,stay-awake,screen-power"
 assert_absent "scrcpy --no-cleanup=screen-power,stay-awake," "screen-power,stay-awake,stay-awake"
+assert_absent "scrcpy --no-cleanup=S," "S,S"
+assert_absent "scrcpy --no-cleanup=S,w," "S,w,w"
 
 # 5. A bare --no-cleanup followed by a separate word must not offer cleanup
 #    names (space-separated values are not parsed by the client).

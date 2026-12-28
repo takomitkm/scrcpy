@@ -143,7 +143,7 @@ _scrcpy() {
         local cleanup_selected=",$cleanup_prefix"
         local cleanup_name
         for cleanup_name in screen-power stay-awake show-touches \
-                screen-off-timeout display-ime-policy server-binary; do
+                screen-off-timeout display-ime-policy server-binary S w t; do
             # Do not suggest a name already present in the list
             [[ $cleanup_selected == *",$cleanup_name,"* ]] && continue
             [[ $cleanup_name == "$cleanup_item"* ]] || continue

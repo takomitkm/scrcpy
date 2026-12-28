@@ -417,11 +417,15 @@ Used with a comma-separated list of cleanup operation names, only the selected o
     \fIdisplay\-ime\-policy\fR: do not restore the original display IME policy
     \fIserver\-binary\fR: do not remove the server binary from the device
 
+Short aliases \fIS\fR, \fIw\fR and \fIt\fR may be used for \fIscreen\-power\fR, \fIstay\-awake\fR and \fIshow\-touches\fR respectively (case-sensitive, and they may be concatenated, e.g. \fISw\fR).
+
 Examples:
 
     \-\-no\-cleanup                    # disable all cleanup
     \-\-no\-cleanup=stay\-awake         # skip stay-awake restoration only
+    \-\-no\-cleanup=Sw                 # same as screen-power,stay-awake
     \-\-no\-cleanup=screen\-power,stay\-awake
+    \-\-no\-cleanup=server\-binary      # keep the server binary on the device
 
 .TP
 .B \-\-no\-clipboard\-autosync

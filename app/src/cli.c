@@ -661,10 +661,15 @@ static const struct sc_option options[] = {
                 "policy\n"
                 "    server-binary: do not remove the server binary from the "
                 "device\n"
+                "Short aliases S, w and t may be used for screen-power, "
+                "stay-awake and show-touches respectively (case-sensitive, and "
+                "they may be concatenated, e.g. Sw).\n"
                 "Examples:\n"
                 "    --no-cleanup                    # disable all cleanup\n"
                 "    --no-cleanup=stay-awake         # skip stay-awake only\n"
-                "    --no-cleanup=screen-power,stay-awake"
+                "    --no-cleanup=Sw                 # same as screen-power,stay-awake\n"
+                "    --no-cleanup=screen-power,stay-awake\n"
+                "    --no-cleanup=server-binary      # keep the server binary on the device"
     },
     {
         .longopt_id = OPT_NO_CLIPBOARD_AUTOSYNC,
@@ -2023,7 +2028,26 @@ parse_cleanup_skip_item(const char *item, size_t len) {
     }
 #undef STREQ
 
-    return 0;
+    // Short aliases: S, w and t may be concatenated (e.g. "Sw"), matching
+    // the existing -S, -w and -t options
+    uint8_t mask = 0;
+    for (size_t i = 0; i < len; i++) {
+        switch (item[i]) {
+            case 'S':
+                mask |= SC_CLEANUP_SKIP_SCREEN_POWER;
+                break;
+            case 'w':
+                mask |= SC_CLEANUP_SKIP_STAY_AWAKE;
+                break;
+            case 't':
+                mask |= SC_CLEANUP_SKIP_SHOW_TOUCHES;
+                break;
+            default:
+                return 0;
+        }
+    }
+
+    return mask;
 }
 
 static bool

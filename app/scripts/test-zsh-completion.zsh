@@ -84,22 +84,34 @@ assert_exact() {
     fi
 }
 
-assert_exact "empty value offers all six names" "" \
-    "screen-power stay-awake show-touches screen-off-timeout display-ime-policy server-binary"
+assert_exact "empty value offers all names" "" \
+    "screen-power stay-awake show-touches screen-off-timeout display-ime-policy server-binary S w t"
 assert_exact "prefix scr keeps only matching names" "scr" \
     "screen-power screen-off-timeout"
 assert_exact "prefix se keeps only matching names" "se" \
     "server-binary"
 assert_exact "after one comma the selected name is dropped" "screen-power," \
-    "stay-awake show-touches screen-off-timeout display-ime-policy server-binary"
+    "stay-awake show-touches screen-off-timeout display-ime-policy server-binary S w t"
 assert_exact "after two names both are dropped" "screen-power,stay-awake," \
-    "show-touches screen-off-timeout display-ime-policy server-binary"
+    "show-touches screen-off-timeout display-ime-policy server-binary S w t"
 assert_exact "after comma plus prefix filters and dedups" "screen-power,st" \
     "stay-awake"
 assert_exact "a repeated selected name is still dropped" "screen-power,screen-power," \
-    "stay-awake show-touches screen-off-timeout display-ime-policy server-binary"
+    "stay-awake show-touches screen-off-timeout display-ime-policy server-binary S w t"
 assert_exact "a typed non-name item keeps all candidates" "bogus," \
-    "screen-power stay-awake show-touches screen-off-timeout display-ime-policy server-binary"
+    "screen-power stay-awake show-touches screen-off-timeout display-ime-policy server-binary S w t"
+assert_exact "short alias S keeps only S" "S" \
+    "S"
+assert_exact "short alias w keeps only w" "w" \
+    "w"
+assert_exact "short alias t keeps only t" "t" \
+    "t"
+assert_exact "lowercase s does not match the S alias" "s" \
+    "screen-power stay-awake show-touches screen-off-timeout server-binary"
+assert_exact "after S, the alias is dropped" "S," \
+    "screen-power stay-awake show-touches screen-off-timeout display-ime-policy server-binary w t"
+assert_exact "after S,w, both aliases are dropped" "S,w," \
+    "screen-power stay-awake show-touches screen-off-timeout display-ime-policy server-binary t"
 
 if (( fail )); then
     print "zsh completion: $passed passed, some assertions failed"
